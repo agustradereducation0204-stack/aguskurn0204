@@ -25,7 +25,7 @@
 //| sebelum akun real.                                               |
 //+------------------------------------------------------------------+
 #property copyright "Trade By Data - rule dari video"
-#property version   "1.00"
+#property version   "1.10"
 #property strict
 
 #include <Trade/Trade.mqh>
@@ -35,6 +35,7 @@ input long   InpMagic            = 26120201;  // Magic number
 //--- risiko
 input double InpRiskPercent      = 1.0;       // Risiko per trade (% balance)
 input double InpMaxDailyLossPct  = 3.0;       // Batas rugi harian (% balance), 0 = nonaktif
+input double InpDailyProfitPct   = 0.0;       // Target profit harian (% balance), 0 = nonaktif; berhenti entry bila tercapai
 input int    InpMaxTradesPerDay  = 1;         // Maks entry per hari (video: 1)
 //--- jam (waktu server broker)
 input int    InpBoxStartHour     = 1;         // Kotak mulai: jam
@@ -194,6 +195,15 @@ bool DailyLossHit()
    return (DailyPnL() <= limit);
 }
 
+// Target profit harian tercapai (untung hari ini >= % dari balance)
+bool DailyProfitHit()
+{
+   if(InpDailyProfitPct <= 0.0)
+      return false;
+   double target = AccountInfoDouble(ACCOUNT_BALANCE) * InpDailyProfitPct / 100.0;
+   return (DailyPnL() >= target);
+}
+
 // Lot dari risiko % balance dan jarak SL. 0 bila di bawah lot minimum
 // (tidak dibulatkan ke atas agar risiko tidak melebihi batas).
 double CalcLot(double slDistance)
@@ -274,6 +284,7 @@ void OnTick()
    if(HasOpenPosition())      return;
    if(TradesToday() >= InpMaxTradesPerDay) return;
    if(DailyLossHit())         return;
+   if(DailyProfitHit())       return;
 
    double hi = 0.0, lo = 0.0;
    int sig = GetSignal(hi, lo);
