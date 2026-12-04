@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//| GoldSessionBreakoutEA.mq5                                        |
-//| EA XAUUSD M5: breakout "kotak 06.00-11.00 WIB" (rule dari video  |
-//| Trade By Data). Pasangan dari indikator GoldSessionBreakout.mq5. |
+//| MBG_EA.mq5                                                      |
+//| Momentum BreakOut Gold (MBG) - EA XAUUSD M5: breakout "kotak     |
+//| 06.00-11.00 WIB". Pasangan dari indikator MBG.mq5.              |
 //|                                                                  |
 //| ATURAN                                                           |
 //|  1. Kotak = high & low M5 pada jendela kotak (waktu server).     |
@@ -24,7 +24,7 @@
 //| penulis. Compile (F7), uji di Strategy Tester dan akun demo      |
 //| sebelum akun real.                                               |
 //+------------------------------------------------------------------+
-#property copyright "Trade By Data - rule dari video"
+#property copyright "Momentum BreakOut Gold (MBG)"
 #property version   "1.10"
 #property strict
 
@@ -36,7 +36,7 @@ input long   InpMagic            = 26120201;  // Magic number
 input double InpRiskPercent      = 1.0;       // Risiko per trade (% balance)
 input double InpMaxDailyLossPct  = 3.0;       // Batas rugi harian (% balance), 0 = nonaktif
 input double InpDailyProfitPct   = 0.0;       // Target profit harian (% balance), 0 = nonaktif; berhenti entry bila tercapai
-input int    InpMaxTradesPerDay  = 1;         // Maks entry per hari (video: 1)
+input int    InpMaxTradesPerDay  = 1;         // Maks entry per hari (bawaan: 1)
 //--- jam (waktu server broker)
 input int    InpBoxStartHour     = 1;         // Kotak mulai: jam
 input int    InpBoxStartMin      = 0;         // Kotak mulai: menit
@@ -47,7 +47,7 @@ input int    InpScanStartMin     = 15;        // Mulai cari breakout: menit
 input int    InpCloseHour        = 22;        // Tutup paksa posisi: jam
 input int    InpCloseMin         = 0;         // Tutup paksa posisi: menit
 //--- SL / TP
-input double InpRR               = 1.0;       // TP = SL x RR (video: 1:1)
+input double InpRR               = 1.0;       // TP = SL x RR (bawaan: 1:1)
 input double InpMaxSlPrice       = 0.0;       // Lewati hari bila jarak SL > nilai ini (harga, mis. 30.0 = $30); 0 = nonaktif
 //--- filter
 input int    InpMaxSpreadPoints  = 50;        // Spread maksimum (poin)
@@ -62,7 +62,7 @@ int OnInit()
 {
    if(_Period != PERIOD_M5)
    {
-      Print("EA ini hanya untuk chart M5 (sesuai rule video).");
+      Print("EA ini hanya untuk chart M5 (timeframe rancangan strategi).");
       return INIT_FAILED;
    }
    if(InpRiskPercent <= 0.0 || InpRiskPercent > 10.0)
@@ -340,13 +340,13 @@ void OnTick()
    {
       double sl = NormalizeDouble(ask - slDist, _Digits);
       double tp = NormalizeDouble(ask + tpDist, _Digits);
-      ok = trade.Buy(lot, _Symbol, ask, sl, tp, "GSB buy");
+      ok = trade.Buy(lot, _Symbol, ask, sl, tp, "MBG buy");
    }
    else
    {
       double sl = NormalizeDouble(bid + slDist, _Digits);
       double tp = NormalizeDouble(bid - tpDist, _Digits);
-      ok = trade.Sell(lot, _Symbol, bid, sl, tp, "GSB sell");
+      ok = trade.Sell(lot, _Symbol, bid, sl, tp, "MBG sell");
    }
 
    if(!ok)

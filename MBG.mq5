@@ -1,7 +1,7 @@
 //+------------------------------------------------------------------+
-//|                                         GoldSessionBreakout.mq5  |
-//|  Indikator "Kotak 06.00-11.00 WIB" untuk XAUUSD, timeframe M5.   |
-//|  Aturan (dari video Trade By Data):                              |
+//|                                                  MBG.mq5  |
+//|  Momentum BreakOut Gold (MBG) - indikator XAUUSD, timeframe M5. |
+//|  Aturan:                                                         |
 //|   1. Kotak = high & low 06.00-11.00 WIB                          |
 //|   2. Mulai 11.15 WIB: candle M5 PERTAMA yang CLOSE di luar kotak |
 //|      -> close di atas = BUY, close di bawah = SELL               |
@@ -19,7 +19,7 @@
 //|  Broker lain: sesuaikan jam input. Jangan dipakai di grafik      |
 //|  selain M5.                                                      |
 //+------------------------------------------------------------------+
-#property copyright "Trade By Data - rule dari video"
+#property copyright "Momentum BreakOut Gold (MBG)"
 #property version   "1.00"
 #property indicator_chart_window
 #property indicator_buffers 2
@@ -54,7 +54,7 @@ input bool   InpShowStats      = true;    // Tampilkan ringkasan di pojok chart
 input bool   InpAlert          = true;    // Alert saat ada sinyal baru
 input bool   InpPush           = false;   // Kirim notifikasi push
 
-#define PFX "GSB_"
+#define PFX "MBG_"
 
 double BufBuy[];
 double BufSell[];
@@ -84,7 +84,7 @@ struct DayState
 int OnInit()
   {
    if(Period()!=PERIOD_M5)
-      Print("PERINGATAN: indikator ini dirancang untuk grafik M5 (sesuai video).");
+      Print("PERINGATAN: indikator ini dirancang untuk grafik M5 (timeframe rancangan strategi).");
 
    g_boxStart  = InpBoxStartHour*3600  + InpBoxStartMin*60;
    g_boxEnd    = InpBoxEndHour*3600    + InpBoxEndMin*60;
@@ -106,7 +106,7 @@ int OnInit()
    ArraySetAsSeries(BufBuy,false);
    ArraySetAsSeries(BufSell,false);
 
-   IndicatorSetString(INDICATOR_SHORTNAME,"Gold Session Breakout");
+   IndicatorSetString(INDICATOR_SHORTNAME,"MBG - Momentum BreakOut Gold");
    return(INIT_SUCCEEDED);
   }
 
@@ -322,7 +322,7 @@ int OnCalculate(const int rates_total,
      }
 
    if(InpShowStats)
-      Comment(StringFormat("Gold Session Breakout (%d hari terakhir)\nTP: %d | SL: %d | Tutup waktu: %d\n"
+      Comment(StringFormat("MBG - Momentum BreakOut Gold (%d hari terakhir)\nTP: %d | SL: %d | Tutup waktu: %d\n"
                            "Ringkasan tampilan saja, BUKAN hasil backtest (tanpa spread/slippage).",
                            InpDays,wins,losses,timeouts));
 
